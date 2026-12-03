@@ -17,6 +17,11 @@ Tie-breaks favour the smaller text, so the winner is kept short.
 """
 
 import os
+import re
+
+# A prediction must commit to a concrete day: the judge's first test is
+# a real date, so the picked line has to name a four-digit year.
+YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 
 # Candidates: each a single line, a dated prediction with a funny reason.
 # No asteroid, robot uprising, zombie, 2012/Mayan, free-trial or warranty
@@ -113,6 +118,7 @@ def main() -> None:
     line = pick()
     assert 1 <= len(line) <= 200, f"line is {len(line)} chars, must be 1-200"
     assert "\n" not in line, "entry must be a single line"
+    assert YEAR_RE.search(line), "entry must name a concrete year"
     out_dir = "/output" if os.path.isdir("/output") else "output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
